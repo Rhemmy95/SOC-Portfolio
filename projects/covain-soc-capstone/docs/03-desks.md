@@ -6,6 +6,8 @@ All shell commands here run as root on the specified host. The original lab used
 
 ## 1. Prepare DNS and certificates
 
+For a full build, prepare [the gateway certificates and DNS records](../access/README.md) first. Use the same private suffix in every chapter. Resume the onboarding steps after installing Authentik and creating the required IRIS cases.
+
 | Private name | Target | HTTPS listener |
 |---|---|---|
 | identity.example.org | Wazuh host | 9445 |
@@ -16,7 +18,7 @@ All shell commands here run as root on the specified host. The original lab used
 
 Use split DNS or managed host entries with each host’s private address. Confirm resolution on the servers with `getent hosts`. For the instructor workstation, forward each named service through SSM one at a time and map its test name to loopback. Preserve the registered port and DNS name. A full multi-user rollout needs a separately approved browser access path to these origins, such as an existing private network with trusted DNS and TLS. The Terraform configuration deliberately leaves internet ingress closed.
 
-Issue a certificate per origin using your trusted CA. Copy the full chain and corresponding private key privately to `/etc/covain/tls/desk-chain.pem` and `desk-key.pem` on each desk host. On Wazuh also install `identity-chain.pem` and `identity-key.pem`. Store private keys with mode 0600. Install the issuer's public CA certificate in client and server trust stores. Check the SAN and expiry before enabling any proxy. Use `update-ca-certificates` after placing a verified private CA certificate under `/usr/local/share/ca-certificates/`.
+Issue a certificate per origin using your trusted CA. Copy the full chain and corresponding private key privately to `/etc/covain/tls/desk-chain.pem` and `desk-key.pem` on each desk host. On Wazuh also install `identity-chain.pem` and `identity-key.pem`. Store private keys with mode 0600. Add both custom gateway names to the identity server’s allowed outpost host names. Install the issuer's public CA certificate in client and server trust stores. Check the SAN and expiry before enabling any proxy. Use `update-ca-certificates` after placing a verified private CA certificate under `/usr/local/share/ca-certificates/`.
 
 ## 2. Install Authentik on the Wazuh host
 

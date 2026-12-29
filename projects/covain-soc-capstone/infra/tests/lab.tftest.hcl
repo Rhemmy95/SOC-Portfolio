@@ -7,16 +7,23 @@ mock_provider "aws" {
 
 run "network_only" {
   command = plan
+  variables {
+    launch_hosts = false
+  }
+  assert {
+    condition     = alltrue([for k, flow in local.flows : (flow.first != 9448 || (flow.from == "iris" && flow.last == 9448 && contains(["wazuh", "openvas"], flow.to))) && (flow.first != 9445 || (flow.to == "wazuh" && flow.last == 9446))])
+    error_message = "Roster and fixed job connections must be restricted to their designated hosts."
+  }
   assert {
     condition     = length(aws_instance.node) == 0 && length(aws_eip.node) == 0 && length(aws_scheduler_schedule.daily) == 0
     error_message = "Defaults must not launch billable hosts or allocate addresses."
   }
   assert {
-    condition     = length(aws_subnet.lab) == 2 && length(aws_security_group.node) == 3 && length(aws_vpc_security_group_ingress_rule.internal) == 6
+    condition     = length(aws_subnet.lab) == 2 && length(aws_security_group.node) == 3 && length(aws_vpc_security_group_ingress_rule.internal) == 8
     error_message = "Check network layout."
   }
   assert {
-    condition     = alltrue([for v in aws_vpc_security_group_ingress_rule.internal : v.cidr_ipv4 == null && v.cidr_ipv6 == null && contains([1514, 9445, 443], v.from_port)])
+    condition     = alltrue([for v in aws_vpc_security_group_ingress_rule.internal : v.cidr_ipv4 == null && v.cidr_ipv6 == null && contains([1514, 9445, 9448, 443], v.from_port)])
     error_message = "Unexpected ingress rule or CIDR."
   }
 }

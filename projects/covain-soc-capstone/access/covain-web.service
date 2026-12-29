@@ -1,0 +1,26 @@
+[Unit]
+Description=Covain authenticated gateway
+After=network-online.target nginx.service
+[Service]
+User=covain-web
+Group=www-data
+SupplementaryGroups=covain-web
+WorkingDirectory=/opt/covain/code
+LoadCredential=web.json:/etc/covain/access/web.local.json
+RuntimeDirectory=covain-web
+RuntimeDirectoryMode=0750
+StateDirectory=covain-web
+StateDirectoryMode=0700
+UMask=0007
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/opt/covain/access-venv/bin/gunicorn --bind unix:/run/covain-web/web.sock --umask 7 --workers 1 --threads 4 --timeout 75 "access.web:create_app()"
+Restart=on-failure
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+RestrictAddressFamilies=AF_INET AF_UNIX
+IPAddressDeny=any
+IPAddressAllow=localhost
+[Install]
+WantedBy=multi-user.target

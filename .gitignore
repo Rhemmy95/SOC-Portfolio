@@ -40,3 +40,24 @@ inventory.local*
 wazuh-install-files*
 .DS_Store
 Thumbs.db
+
+# Per-site onboarding and authentication state
+*.secret
+*.srl
+*.csr
+*.p8
+*.jks
+*.keystore
+*.local.yaml
+*.local.env
+issuer/
+covain-bundle/
+covain-access/
+covain-web/
+roster.json
+active.json
+managed.json
+reader.key
+runner.key
+*.tfplan
+.terraform/

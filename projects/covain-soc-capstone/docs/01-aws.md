@@ -92,7 +92,7 @@ terraform -chdir=infra plan -out=network.tfplan
 terraform -chdir=infra show network.tfplan
 ```
 
-Review all additions. The example `10.73.0.0/16` VPC has two /24 subnets in one AZ. Both have internet gateway routes. Automatic public IPv4 assignment is disabled. Security groups allow outbound web traffic, agent TCP 1514–1515, HTTPS delivery to IRIS and the identity relay on 9445 between approved groups. There are no public inbound rules, SSH keys or NAT gateway. Expect zero instances, Elastic IPs and schedules. Apply the saved plan only if it matches.
+Review all additions. The example `10.73.0.0/16` VPC has two /24 subnets in one AZ. Both have internet gateway routes. Automatic public IPv4 assignment is disabled. Security groups allow outbound web traffic, agent TCP 1514–1515, HTTPS delivery to IRIS and the identity and roster relays on 9445–9446, and fixed automation jobs on 9448 from IRIS to the two remote hosts. There are no public inbound rules, SSH keys or NAT gateway. Expect zero instances, Elastic IPs and schedules. Apply the saved plan only if it matches.
 
 ```bash
 terraform -chdir=infra apply network.tfplan

@@ -1,0 +1,11 @@
+[Unit]
+Description=Fixed Covain check and approval socket
+[Socket]
+ListenStream=/run/covain-job.sock
+Accept=yes
+SocketUser=root
+SocketGroup=www-data
+SocketMode=0660
+MaxConnections=3
+[Install]
+WantedBy=sockets.target

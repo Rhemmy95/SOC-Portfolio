@@ -1,0 +1,6 @@
+# Authentik expression policy for participants. Use direct group membership.
+# Configure this as a required condition on the participant route, separate from staff administration.
+if not request.user.is_authenticated or not request.user.is_active or request.user.is_superuser:
+    return False
+permitted = ["G1", "G2", "G3", "Reviewers"]
+return request.user.groups.filter(name__in=permitted).count() == 1

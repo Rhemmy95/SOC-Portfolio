@@ -1,0 +1,5 @@
+services:
+  semaphore:
+    volumes:
+      - /opt/covain/runner/jobs:/opt/covain/runner/jobs:ro
+      - /opt/covain/runner/tls:/opt/covain/runner/tls:ro

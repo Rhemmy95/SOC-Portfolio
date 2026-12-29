@@ -9,7 +9,7 @@ A coordinated incident response exercise for a fictional managed security servic
 | Engineering decision | Evidence |
 |---|---|
 | Route activity by the service that handled it | [Nine sign-ins traced from Wazuh to IRIS](projects/covain-soc-capstone/docs/07-evidence.md) |
-| Separate three student teams while retaining reviewer oversight | [Access model and onboarding checks](projects/covain-soc-capstone/docs/06-access.md) |
+| Separate three student teams while retaining reviewer oversight | [Authentication gateways and automated onboarding](projects/covain-soc-capstone/access/README.md) |
 | Require evidence and approval before changes | [Three case investigations and seven baseline findings](projects/covain-soc-capstone/docs/08-investigation.md) |
 | Run the lab within a constrained cloud budget | [Terraform, schedules and cost model](projects/covain-soc-capstone/docs/01-aws.md) |
 

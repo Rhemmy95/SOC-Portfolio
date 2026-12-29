@@ -1,0 +1,10 @@
+{
+  "mode":"automation",
+  "origin":"https://automation.example.org:9447",
+  "enable_apply":false,
+  "projects":{
+    "G1":{"project":1,"case":5,"check":1,"apply":2},
+    "G2":{"project":2,"case":6,"check":3,"apply":4},
+    "G3":{"project":3,"case":7,"check":5,"apply":6}
+  }
+}

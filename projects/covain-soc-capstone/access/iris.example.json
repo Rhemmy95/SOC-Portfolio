@@ -1,0 +1,13 @@
+{
+  "mode": "iris",
+  "roster_url": "https://roster.example.org:9446/roster",
+  "iris": "https://iris.example.org",
+  "container": "iris_app",
+  "demo_cases": [1],
+  "scopes": {
+    "G1": {"customers":[3],"groups":[2,6],"cases":[5,8]},
+    "G2": {"customers":[4],"groups":[2,7],"cases":[6,9]},
+    "G3": {"customers":[5],"groups":[2,8],"cases":[7,10]},
+    "Reviewers": {"customers":[2,3,4,5],"groups":[2,5],"cases":[5,6,7,8,9,10]}
+  }
+}

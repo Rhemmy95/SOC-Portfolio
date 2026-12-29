@@ -44,8 +44,10 @@ locals {
   flows = {
     iris_agent    = { from = "iris", to = "wazuh", first = 1514, last = 1515 }
     openvas_agent = { from = "openvas", to = "wazuh", first = 1514, last = 1515 }
-    iris_auth     = { from = "iris", to = "wazuh", first = 9445, last = 9445 }
-    openvas_auth  = { from = "openvas", to = "wazuh", first = 9445, last = 9445 }
+    iris_auth     = { from = "iris", to = "wazuh", first = 9445, last = 9446 }
+    openvas_auth  = { from = "openvas", to = "wazuh", first = 9445, last = 9446 }
+    jobs_openvas  = { from = "iris", to = "openvas", first = 9448, last = 9448 }
+    jobs_wazuh    = { from = "iris", to = "wazuh", first = 9448, last = 9448 }
     wazuh_alerts  = { from = "wazuh", to = "iris", first = 443, last = 443 }
     report_alerts = { from = "openvas", to = "iris", first = 443, last = 443 }
   }

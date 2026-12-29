@@ -1,0 +1,5 @@
+{
+  "mode":"greenbone",
+  "origin":"https://greenbone.example.org:9447",
+  "gsad_sha256":"REPLACE_WITH_LOCAL_GSAD_CERTIFICATE_SHA256"
+}

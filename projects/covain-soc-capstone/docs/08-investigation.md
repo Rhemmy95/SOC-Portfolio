@@ -103,11 +103,9 @@ Use an instructor tunnel to port 3000, change the initial password and keep the 
 
 ## 4. Connect identity and define the execution boundary
 
-1. Follow [Authentik's Semaphore integration](https://integrations.goauthentik.io/infrastructure/semaphore/) and [Semaphore OpenID settings](https://semaphoreui.com/docs/admin-guide/openid). Use a confidential OIDC provider, client ID and private secret. For provider key `authentik`, register the exact redirect configured by your release, typically `https://automation.example.org/api/auth/oidc/authentik/redirect`. Match trailing slashes exactly.
-2. Set `web_host` to the HTTPS origin. Under `oidc_providers.authentik` set the discovery issuer, client ID and secret, the same redirect URL, `openid profile email` scopes and the approved unique username claim. Restart the service. Verify that an ordinary account receives no administrative privileges.
-3. Create three isolated projects. Give each only its own approved job templates, fixed inventory and private execution identity. Use a dedicated trusted runner per host or an instructor-mediated job. Never map the Docker socket, arbitrary extra variables, credential editing, editable repositories or a general shell into a student role.
-4. For each [task template](https://semaphoreui.com/docs/user-guide/task-templates), bind one exact group and action to the chosen host. A site adapter should execute the [fixed wrapper](../automation/run-approved.sh) locally on that host. Log the Authentik subject, service, case, action, job ID and result in the private audit trail. Check the caller's entitlement on every request. Deny mismatched group and host pairs.
-5. In the original build the Covain Automation tile opened a custom authorization portal with a private Semaphore worker. Installing stock Semaphore alone does not recreate that portal or associate job identities with Authentik. Until a reviewed runner or adapter is in place, use the instructor command above for check mode. Students should work from the recorded recap.
+Use [the supplied Automation portal, template generator and host handlers](../automation/README.md). Authenticate students through the forward-auth application and give them no direct Semaphore console privileges. The portal maps each eligible account to a fixed project. Keep apply disabled until an instructor authorizes the change window. The host-side enablement flag and the one-use marker are both required.
+
+If operators also need native Semaphore sign-in, follow [Authentik's Semaphore integration](https://integrations.goauthentik.io/infrastructure/semaphore/) and [Semaphore OpenID settings](https://semaphoreui.com/docs/admin-guide/openid). Use a separate operator-only origin with an exact callback. Keep the native console private.
 
 ## 5. Review and retest
 

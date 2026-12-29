@@ -1,0 +1,8 @@
+{
+  "mode":"greenbone",
+  "roster_url":"https://roster.example.org:9446/roster",
+  "socket":"/var/lib/docker/volumes/REPLACE_gvmd_socket_vol/_data/gvmd.sock",
+  "manager_user":"REPLACE_WITH_PROVISIONER",
+  "reader_role":"REPLACE_WITH_READER_ROLE_UUID",
+  "tasks":{"G1":"REPLACE_TASK_ONE","G2":"REPLACE_TASK_TWO","G3":"REPLACE_TASK_THREE"}
+}

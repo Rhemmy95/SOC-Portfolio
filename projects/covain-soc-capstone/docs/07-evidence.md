@@ -50,7 +50,9 @@ The common analyst group originally conferred access to a demo investigation. Li
 
 ### Repository checks versus live evidence
 
-The published Terraform was formatted, validated and tested using two mock-provider plans. A separate read-only full plan from empty state reported **47 additions, 0 changes, 0 deletions**. No Terraform apply was run. This number describes initial provisioning across both stages, not the second stage alone. The [nine offline tests](../tests/test_lab.py) cover the inventory, costs, XML/YAML structure, authorization examples, Flask tickets, event routing, identity scope, report parsing and retry behavior.
+The published Terraform was formatted, validated and tested using two mock-provider plans. A separate read-only full plan from empty state reported **51 additions, 0 changes, 0 deletions**. No Terraform apply was run. This number describes initial provisioning across both stages, not the second stage alone. The [nine original tests](../tests/test_lab.py) cover the inventory, costs, XML/YAML structure, authorization examples, Flask tickets, event routing, identity scope, report parsing and retry behavior.
+
+The [gateway and onboarding tests](../tests/test_access.py) exercise inactive staging, access rejection, changed assignments, replay, managed grant revocation, browser session isolation, fixed template routing and private gateway rendering. The mock fixtures have no connection to the live application data.
 
 The tests do not provision EC2, build Tomcat or Apache images, enroll users, run a live report or apply remediation. Repeat the checklist against a new deployment before opening it to students.
 

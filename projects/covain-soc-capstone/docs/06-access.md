@@ -11,6 +11,8 @@ Authentik is the sign-in portal. The seven destinations are the three service de
 | Instructor | All | Administrative | Administrative | Administrative | Approval and recovery |
 | Unassigned | Denied | Denied | Denied | Denied | Denied |
 
+Use [the installation guide](../access/README.md) alongside this chapter. Run the group bootstrap once, create the providers below, verify the private IDs and enable one consumer at a time. Use a private instructor recovery login. The public sync excludes superusers from student and reviewer automation.
+
 ## 1. Set up accounts and MFA
 
 1. Create named human accounts in Authentik. Use a stable unique username, verified email and an individually issued temporary credential. Require a password change at first login. Do not publish access slips.
@@ -19,19 +21,20 @@ Authentik is the sign-in portal. The seven destinations are the three service de
 
 ## 2. Configure IRIS federation
 
-Follow the [IRIS authentication guide](https://docs.dfir-iris.org/latest/operations/access_control/authentication/). In Authentik create a confidential OAuth2/OpenID provider with an exact callback such as `https://iris.example.org/oidc-authorize`. Attach it to the IRIS application. Record the issuer from discovery, the client ID and the client secret privately. Confirm that the account name returned by `preferred_username` matches the IRIS user. Use a unique immutable mapping if usernames can change.
+Follow the [IRIS authentication guide](https://docs.dfir-iris.org/latest/operations/access_control/authentication/). In Authentik create a confidential OAuth2/OpenID provider with an exact callback such as `https://iris.example.org:9447/oidc-authorize`. Attach it to the IRIS application. Record the issuer from discovery, the client ID and the client secret privately. Attach [the dedicated claim mapping](../access/authentik_claim.py) to this provider. The returned `covain_account` alias must match the account staged by the roster sync.
 
 On the IRIS host, merge these settings into `/opt/iris-web/.env` using a private editor. Resolve example values before restart.
 
 ```dotenv
 IRIS_AUTHENTICATION_TYPE=oidc
-AUTHENTICATION_LOCAL_FALLBACK=True
+IRIS_AUTHENTICATION_LOCAL_FALLBACK=True
+IRIS_AUTHENTICATION_CREATE_USER_IF_NOT_EXIST=False
 OIDC_ISSUER_URL=https://identity.example.org:9445/application/o/iris/
 OIDC_CLIENT_ID=REPLACE_IN_PRIVATE_FILE
 OIDC_CLIENT_SECRET=REPLACE_IN_PRIVATE_FILE
-OIDC_SCOPES=openid email profile
-OIDC_MAPPING_USERNAME=preferred_username
-OIDC_MAPPING_EMAIL=email
+OIDC_SCOPES=openid email profile covain_iris
+OIDC_MAPPING_USERNAME=covain_account
+OIDC_MAPPING_EMAIL=covain_mail
 ```
 
 ```bash
@@ -42,7 +45,7 @@ docker compose up -d
 docker compose ps
 ```
 
-Check that both the browser and the backend can resolve and trust the issuer. Test federation and the administrator recovery procedure. The vendor supports setting `AUTHENTICATION_LOCAL_FALLBACK=False` to redirect login directly to the provider. Enable that only after verifying recovery. An OIDC role must be protected by MFA at the identity provider.
+Check that both the browser and the backend can resolve and trust the issuer. Test federation and the administrator recovery procedure. The vendor supports setting `IRIS_AUTHENTICATION_LOCAL_FALLBACK=False` to redirect login directly to the provider. Enable that only after verifying recovery. An OIDC role must be protected by MFA at the identity provider.
 
 ## 3. Build the case boundaries
 
@@ -64,7 +67,7 @@ In IRIS administration configure [groups, customers and case access](https://doc
 
 The original privileged roster service refreshed Authentik membership and synchronized each host roughly every 90 seconds. Allow two cycles. Its sequence was to stage a student inactive, require exactly one permitted group, assign the customer and roles, compare effective case access with that customer's cases, deny demo access, seed the allowed follows once and then activate. A conflicting membership or group transfer stopped for review. Removing the user revoked the managed access while preserving audit records.
 
-On a reconstruction, first run this process manually. Attach a periodic roster service only after reproducing these checks. Use the installed IRIS OpenAPI schema to read `GET /api/v2/cases`, `GET /api/v2/me/followed-cases` and every page of `GET /api/v2/alerts` in the new user's context. Check direct access to an out-of-scope case and alert. Inspect effective role assignments as an administrator. The original privileged account synchronizer is site-specific. The included [policy check](../access/policy.py) validates private snapshots and performs no provisioning.
+Install [the roster service and both reconcilers](../access/README.md). Run the preview, then commit one pilot before enabling the timers. Use the installed IRIS OpenAPI schema to read `GET /api/v2/cases`, `GET /api/v2/me/followed-cases` and every page of `GET /api/v2/alerts` in the new user's context. Check direct access to an out-of-scope case and alert. Inspect effective role assignments as an administrator. [The IRIS reconciler](../access/iris.py) manages account activation. The separate [policy check](../access/policy.py) validates private snapshots.
 
 Copy [the policy example](../access/policy.example.json) locally and replace the IDs. For each group include one observed account row in a private JSON array. Here is the format for one example row.
 
@@ -104,12 +107,10 @@ grep -n 'run_as' /usr/share/wazuh-dashboard/data/wazuh/config/wazuh.yml
 
 ## 5. Make Greenbone reports visible to the right team
 
-As a Greenbone administrator create individual read-only identities. For each assigned task, grant only the necessary read permissions for the task, reports and results. Check the original report detail, dates and result counts under each user. Verify reviewers see all three report sets. Remove stale shares on transfers.
-
-The original OpenVAS tile used a custom server-side gateway. It verified the Authentik identity, resolved a dedicated native alias and established a user-specific session. The gateway retained an audit mapping, checked membership and kept native secrets off student laptops. For a new build, start with individual native logins behind the approved access path, then integrate a reviewed gateway for the installed release. A proxy-authenticated tile alone may still prompt for the native login. Do not substitute a shared administrator session.
+Use [the Greenbone provisioning and gateway instructions](../access/README.md). Supply a restricted native role and three task UUIDs. The [reconciler](../access/greenbone.py) creates individual aliases, verifies their role, and manages only its own marked task grants. Use [the server-side gateway](../access/greenbone_web.py) with the embedded outpost. Confirm that students can open only their reports, reviewers can read all three report sets, and the native GSAD listener remains private.
 
 ## 6. Add Covain Automation
 
-Use the [Semaphore installation and approval runbook](08-investigation.md). In the original portal a user saw only their group's approved actions. Reviewers could inspect all groups. A stock Semaphore UI requires explicit project assignments and template restrictions. Test each before publishing the tile.
+Follow [the worker and job setup](../automation/README.md) after [the Semaphore installation](08-investigation.md). The portal uses Authentik forward auth. Its runner connects with a dedicated API token. Only authorized operators need a login to the underlying Semaphore UI. Verify the two templates in each of the three projects, and test the negative authorization checks before allowing a cohort to use the portal.
 
 [Next · Verify the student experience](07-evidence.md)

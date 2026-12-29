@@ -6,7 +6,7 @@ How do you give three teams the same tools without showing them each other's inv
 
 A trainee signs in once, opens a service desk and changes a ticket. Wazuh records the action. DFIR-IRIS receives an alert for the service that handled the ticket. A reviewer can trace it across systems, while the assigned team investigates and proposes a change in Ansible.
 
-**[Build the lab with Terraform](docs/01-aws.md)** · **[See the evidence](docs/07-evidence.md)** · **[Work a case](docs/08-investigation.md)** · **[Operate and dismantle](docs/09-operations.md)**
+**[Build the lab with Terraform](docs/01-aws.md)** · **[Set up SSO and onboarding](access/README.md)** · **[See the evidence](docs/07-evidence.md)** · **[Work a case](docs/08-investigation.md)** · **[Operate and dismantle](docs/09-operations.md)**
 
 | What I measured in the original deployment | Result |
 |---|---|
@@ -57,9 +57,9 @@ All desks use Nginx at the front door. A gateway banner alone cannot identify wh
 | 3 | [Authentik, certificates and the three desks](docs/03-desks.md) | Authenticated traffic only, private containers |
 | 4 | [Desk and identity events, Wazuh rules](docs/04-detection.md) | Local events indexed with source IDs |
 | 5 | [Wazuh and Greenbone delivery to IRIS](docs/05-integration.md) | Correct owner, one record per reference |
-| 6 | [Access, dashboard scope and onboarding](docs/06-access.md) | Each student sees only their assignment |
+| 6 | [Access and scopes](docs/06-access.md) · [Install the gateways and sync](access/README.md) | Each student sees only their assignment |
 | 7 | [Evidence and acceptance tests](docs/07-evidence.md) | Positive and negative checks documented |
-| 8 | [Case briefs, Semaphore and Ansible](docs/08-investigation.md) | Change reviewed, rollback recorded |
+| 8 | [Case briefs and Ansible](docs/08-investigation.md) · [Connect Semaphore](automation/README.md) | Change reviewed, rollback recorded |
 | 9 | [Operations, troubleshooting and teardown](docs/09-operations.md) | Costs reconciled and evidence protected |
 
 ## Try the offline checks first
@@ -80,6 +80,8 @@ Use `terraform -chdir=infra init -backend=false` and `terraform -chdir=infra tes
 
 ## What this repository reproduces
 
-The code includes the three desk implementations, Terraform configuration for an isolated build, event collectors, Wazuh rules, an IRIS connector, access checks, and three Ansible playbooks. The runbooks distinguish the deployed build from the public reconstruction. Fresh builds use private listeners and an approved XML inbox for completed reports. The original lab used directly polled Greenbone reports, server-side sign-in gateways and a custom roster and approval service. Those environment-specific services are documented as deployment contracts. Their live configuration and credential stores are excluded.
+The code includes the three desk implementations, Terraform configuration for an isolated build, event collectors, Wazuh rules, an IRIS connector, access checks, and three Ansible playbooks. The runbooks distinguish the deployed build from the public reconstruction. Fresh builds use private listeners and an approved XML inbox for completed reports. The original deployment polled completed Greenbone reports directly. The public connector processes approved XML exports.
+
+The [access package](access/README.md) publishes Authentik group membership, stages IRIS users, checks case rights, assigns Greenbone readers and generates private Nginx routes for all four security platforms. The [Automation portal](automation/README.md) scopes Semaphore jobs to a team and uses separate approval controls on the target host. Supply your own issuer, group and case IDs, existing Greenbone task mappings, service tokens and private certificates. The public build never imports the original roster, administrator passwords or session keys.
 
 The results are a historical snapshot of the deployed lab. A new installation gets different IDs and begins with its own data. Publishing these materials did not redeploy the lab or apply student remediation.
