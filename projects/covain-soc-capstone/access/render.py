@@ -92,6 +92,8 @@ def portal(host,domain,gb):
         proxy_set_header X-Forwarded-For $$remote_addr;
         proxy_set_header Content-Length "";
         proxy_pass_request_body off;
+        # Keep the identity service's absolute redirect on the correct host.
+        proxy_redirect off;
         proxy_pass https://identity.$zone:9445;
     }
     location @cv_login {
