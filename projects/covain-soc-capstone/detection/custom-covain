@@ -1,0 +1,22 @@
+#!/usr/bin/python3
+"""Wazuh integratord hook. Persist accepted alerts locally even if IRIS is down."""
+import json
+import os
+from pathlib import Path
+import sys
+import tempfile
+
+os.umask(0o077)
+spool = Path('/var/spool/covain')
+with open(sys.argv[1]) as f:
+    event = json.load(f)
+keys = ('lab_id', 'lab_group', 'lab_actor', 'lab_timestamp', 'lab_event', 'lab_ticket',
+        'ak_action', 'ak_uuid', 'ak_user', 'ak_time', 'ak_app')
+reduced = {'id': event['id'], 'timestamp': event['timestamp'], 'rule': {'id': event['rule']['id']},
+           'agent': {'id': event['agent']['id']},
+           'data': {k: str(event['data'][k])[:160] for k in keys if k in event.get('data', {})}}
+with tempfile.NamedTemporaryFile(mode='w', dir=spool, delete=False) as f:
+    json.dump(reduced, f)
+    f.flush()
+    os.fsync(f.fileno())
+os.replace(f.name, f.name + '.json')

@@ -1,0 +1,13 @@
+[Unit]
+Description=Covain IRIS delivery from %i
+After=network-online.target
+Wants=network-online.target
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/covain/code/integration/bridge.py %i --send
+TimeoutStartSec=300
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/covain /var/spool/covain
+UMask=0077

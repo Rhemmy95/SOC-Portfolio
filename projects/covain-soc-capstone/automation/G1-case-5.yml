@@ -1,0 +1,122 @@
+---
+# Covain | IRIS case 5 | single-host permission repair
+- name: G1 | Managed Detection file permissions
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  become: true
+  vars:
+    expected_host: covain-iris
+    ansible_python_interpreter: /usr/bin/python3
+    targets:
+      - { alert: 583, path: /var/log/nginx/covain.log.1, type: log }
+      - { alert: 584, path: /opt/covain/state/covain.db, type: database }
+  tasks:
+    - name: Identify this VM
+      ansible.builtin.command: hostname -s
+      changed_when: false
+      check_mode: false
+      register: machine
+
+    - name: Require the intended host and explicit approval outside check mode
+      ansible.builtin.assert:
+        that:
+          - machine.stdout == expected_host
+          - ansible_check_mode or (change_authorized | default(false) | bool)
+        fail_msg: Wrong host or missing instructor change approval.
+
+    - name: Check database directory protections without reading data
+      ansible.builtin.stat:
+        path: /opt/covain/state
+        follow: false
+        get_checksum: false
+        get_mime: false
+        get_attributes: false
+      register: directory
+
+    - name: Require the original private state directory
+      ansible.builtin.assert:
+        that:
+          - directory.stat.isdir
+          - directory.stat.uid == 10001
+          - directory.stat.mode == '0700'
+
+    - name: Confirm rotation creates restricted logs
+      ansible.builtin.command:
+        argv: [grep, -Eq, '^[[:space:]]*create[[:space:]]+0640[[:space:]]+www-data[[:space:]]+adm', /etc/logrotate.d/nginx]
+      check_mode: false
+      changed_when: false
+
+    - name: Collect original permissions and ownership only
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        get_checksum: false
+        get_mime: false
+        get_attributes: false
+        follow: false
+      loop: "{{ targets }}"
+      register: before
+
+    - name: Fail closed if rotation or ownership changed the expected file type or mode
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - item.stat.isreg
+          - not item.stat.islnk
+          - item.stat.nlink == 1
+          - item.stat.mode in ['0600','0640','0644']
+          - item.item.type != 'database' or item.stat.uid == 10001
+          - item.item.type != 'log' or item.stat.uid in [0,33]
+        quiet: true
+      loop: "{{ before.results }}"
+      loop_control:
+        label: "IRIS {{ item.item.alert }} | {{ item.item.path }} | {{ item.stat.mode | default('missing') }}"
+
+    - name: Restrict database to owner and remove other access from logs
+      ansible.builtin.file:
+        path: "{{ item.path }}"
+        state: file
+        follow: false
+        mode: "{{ '0600' if item.type == 'database' else 'o-rwx' }}"
+      loop: "{{ targets }}"
+      loop_control:
+        label: "IRIS {{ item.alert }} | {{ item.path }}"
+
+    - name: Collect final metadata
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        get_checksum: false
+        get_mime: false
+        get_attributes: false
+        follow: false
+      loop: "{{ targets }}"
+      register: after
+
+    - name: Verify original identity and check-mode immutability or applied permissions
+      ansible.builtin.assert:
+        that:
+          - item.stat.inode == prior.inode
+          - item.stat.uid == prior.uid
+          - item.stat.gid == prior.gid
+          - item.stat.mode == (prior.mode if ansible_check_mode else expected)
+        quiet: true
+      vars:
+        prior: "{{ before.results[idx].stat }}"
+        expected: "{{ '0600' if item.item.type == 'database' or prior.mode == '0600' else '0640' }}"
+      loop: "{{ after.results }}"
+      loop_control:
+        index_var: idx
+        label: "IRIS {{ item.item.alert }} | {{ item.stat.mode }}"
+
+    - name: Check monitoring and gateway services
+      ansible.builtin.command: systemctl is-active nginx covain-events wazuh-agent
+      changed_when: false
+      check_mode: false
+
+    - name: Confirm application health
+      ansible.builtin.command:
+        argv: [docker, inspect, --format, "{{ '{{.State.Health.Status}}' }}", web-g1]
+      changed_when: false
+      check_mode: false
+      register: health
+      failed_when: health.rc != 0 or health.stdout != 'healthy'

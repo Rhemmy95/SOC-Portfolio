@@ -1,0 +1,11 @@
+<ossec_config>
+  <localfile>
+    <location>/var/log/corvane/authentik.json</location>
+    <log_format>json</log_format>
+  </localfile>
+  <integration>
+    <name>custom-covain</name>
+    <rule_id>110501,110503,110504,110505,110511,110512,110513,110514,110515,110516,110517</rule_id>
+    <alert_format>json</alert_format>
+  </integration>
+</ossec_config>

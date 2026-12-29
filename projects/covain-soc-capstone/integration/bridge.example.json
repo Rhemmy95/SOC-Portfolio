@@ -1,0 +1,11 @@
+{
+  "iris": "https://iris.example.org",
+  "ca_file": "/etc/covain/iris-ca.pem",
+  "token_file": "/etc/covain/iris.token",
+  "inbox": "/var/spool/covain",
+  "customers": {"staff": 2, "G1": 3, "G2": 4, "G3": 5},
+  "agents": {"001": "G1", "002": "G2", "000": "G3"},
+  "tasks": {},
+  "new_status": 2,
+  "severities": {"info": 3, "low": 4, "medium": 1, "high": 5, "critical": 6}
+}

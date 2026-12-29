@@ -1,0 +1,28 @@
+<group name="covain,">
+  <rule id="110500" level="0">
+    <decoded_as>json</decoded_as>
+    <field name="lab_id" type="pcre2">^[a-f0-9]{64}$</field>
+    <field name="lab_group" type="pcre2">^G[123]$</field>
+    <description>Covain service desk event</description>
+  </rule>
+  <rule id="110501" level="6">
+    <if_sid>110500</if_sid>
+    <field name="lab_event">^csrf_rejected$</field>
+    <description>Request rejected on $(lab_group)</description>
+  </rule>
+  <rule id="110503" level="3">
+    <if_sid>110500</if_sid>
+    <field name="lab_event">^login_success$</field>
+    <description>$(lab_actor) signed in to $(lab_group)</description>
+  </rule>
+  <rule id="110504" level="4">
+    <if_sid>110500</if_sid>
+    <field name="lab_event">^service_ticket$</field>
+    <description>$(lab_actor) changed ticket $(lab_ticket) on $(lab_group)</description>
+  </rule>
+  <rule id="110505" level="3">
+    <if_sid>110500</if_sid>
+    <field name="lab_event">^logout$</field>
+    <description>$(lab_actor) signed out of $(lab_group)</description>
+  </rule>
+</group>

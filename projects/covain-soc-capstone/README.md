@@ -1,0 +1,85 @@
+<img src="assets/covain.svg" alt="Covain" width="210">
+
+# Covain SOC Lab — From Alert to Remediation
+
+How do you give three teams the same tools without showing them each other's investigations? I built **Covain**, a fictional managed security service provider, to work through that problem on three AWS instances.
+
+A trainee signs in once, opens a service desk and changes a ticket. Wazuh records the action. DFIR-IRIS receives an alert for the service that handled the ticket. A reviewer can trace it across systems, while the assigned team investigates and proposes a change in Ansible.
+
+**[Build the lab with Terraform](docs/01-aws.md)** · **[See the evidence](docs/07-evidence.md)** · **[Work a case](docs/08-investigation.md)** · **[Operate and dismantle](docs/09-operations.md)**
+
+| What I measured in the original deployment | Result |
+|---|---|
+| Access | 14 students across three groups, three cross-group reviewers |
+| Portal | Seven application tiles behind Authentik |
+| Onboarding | Two correct cases per new student, no demo access |
+| Investigation | 39 linked alerts across three incident cases |
+| Baseline | Seven permission findings covered by three check-mode playbooks |
+| Cost model | $145.53 over 30 days at 16 hours per day, including estimated tax |
+
+## The architecture
+
+```mermaid
+flowchart TB
+  T["Three student groups"] --> AK["Authentik · identity and policy"]
+  R["Reviewers"] --> AK
+  subgraph A["IRIS host · 4 GiB"]
+    G1["Managed Detection<br/>Flask + Gunicorn"]
+    I["DFIR-IRIS<br/>alerts, cases and tasks"]
+    S["Covain Automation<br/>Semaphore + Ansible"]
+  end
+  subgraph B["Greenbone host · 8 GiB"]
+    G2["Incident Response<br/>Java + Tomcat"]
+    V["OpenVAS / Greenbone<br/>completed reports"]
+  end
+  subgraph C["Wazuh host · 8 GiB"]
+    G3["Exposure Management<br/>PHP + Apache"]
+    W["Wazuh manager, indexer and dashboard"]
+    AK
+  end
+  AK -->|forward auth| G1 & G2 & G3
+  AK -->|identity events| W
+  G1 & G2 -->|agent| W
+  G3 -->|local| W
+  W -->|selected alerts| I
+  V -->|findings for validation| I
+  I -.->|reviewed change request| S
+```
+
+All desks use Nginx at the front door. A gateway banner alone cannot identify which backend handled a request. The desk code travels with the event, and the connector checks the originating agent before routing it. A Group 1 user visiting Incident Response creates a Group 2 service event. Shared identity activity goes to the reviewer queue.
+
+## Rebuild in order
+
+| Step | Runbook | Exit condition |
+|---|---|---|
+| 1 | [Terraform, AWS, IAM, network, schedules and budget](docs/01-aws.md) | Three managed hosts online |
+| 2 | [Docker, Wazuh, IRIS and Greenbone](docs/02-platforms.md) | Healthy services, two agents, feeds checked |
+| 3 | [Authentik, certificates and the three desks](docs/03-desks.md) | Authenticated traffic only, private containers |
+| 4 | [Desk and identity events, Wazuh rules](docs/04-detection.md) | Local events indexed with source IDs |
+| 5 | [Wazuh and Greenbone delivery to IRIS](docs/05-integration.md) | Correct owner, one record per reference |
+| 6 | [Access, dashboard scope and onboarding](docs/06-access.md) | Each student sees only their assignment |
+| 7 | [Evidence and acceptance tests](docs/07-evidence.md) | Positive and negative checks documented |
+| 8 | [Case briefs, Semaphore and Ansible](docs/08-investigation.md) | Change reviewed, rollback recorded |
+| 9 | [Operations, troubleshooting and teardown](docs/09-operations.md) | Costs reconciled and evidence protected |
+
+## Try the offline checks first
+
+Use Python 3.11 or newer. From this project directory on Linux or macOS, run the following.
+
+```bash
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements-test.txt
+python -B -m unittest discover -s tests -v
+python infra/cost.py
+```
+
+On Windows use `py -m venv .venv` and `.\.venv\Scripts\python.exe` in place of `python`. The tests use temporary files and an in-memory delivery ledger. They have no live credentials or cloud dependency.
+
+Use `terraform -chdir=infra init -backend=false` and `terraform -chdir=infra test` to check both infrastructure plans with a mock provider. See [step 1](docs/01-aws.md) for the full instructions.
+
+## What this repository reproduces
+
+The code includes the three desk implementations, Terraform configuration for an isolated build, event collectors, Wazuh rules, an IRIS connector, access checks, and three Ansible playbooks. The runbooks distinguish the deployed build from the public reconstruction. Fresh builds use private listeners and an approved XML inbox for completed reports. The original lab used directly polled Greenbone reports, server-side sign-in gateways and a custom roster and approval service. Those environment-specific services are documented as deployment contracts. Their live configuration and credential stores are excluded.
+
+The results are a historical snapshot of the deployed lab. A new installation gets different IDs and begins with its own data. Publishing these materials did not redeploy the lab or apply student remediation.

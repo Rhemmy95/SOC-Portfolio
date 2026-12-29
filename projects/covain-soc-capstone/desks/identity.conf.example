@@ -1,0 +1,26 @@
+# Install only on the Wazuh and Authentik host. Allow the three desk hostnames for outpost requests.
+map $http_upgrade $cv_connection { default upgrade; '' close; }
+server {
+    listen 9445 ssl;
+    server_name identity.example.org detection.example.org response.example.org exposure.example.org;
+    ssl_certificate /etc/covain/tls/identity-chain.pem;
+    ssl_certificate_key /etc/covain/tls/identity-key.pem;
+    location / {
+        if ($host != identity.example.org) { return 421; }
+        proxy_pass http://127.0.0.1:9000;
+        proxy_http_version 1.1;
+        proxy_set_header Host identity.example.org:9445;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $cv_connection;
+    }
+    location /outpost.goauthentik.io {
+        proxy_pass http://127.0.0.1:9000;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_buffers 8 16k;
+        proxy_buffer_size 32k;
+    }
+}

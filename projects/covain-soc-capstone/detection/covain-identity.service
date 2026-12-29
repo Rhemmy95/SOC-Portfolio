@@ -1,0 +1,15 @@
+[Unit]
+Description=Covain Authentik event collection
+After=docker.service
+Requires=docker.service
+[Service]
+WorkingDirectory=/opt/authentik
+ExecStart=/usr/bin/python3 /opt/covain/code/detection/identity.py
+Restart=always
+RestartSec=30
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/var/log/corvane /var/lib/covain
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,45 @@
+# Replace all example names. Use a unique server_name for each desk.
+server {
+    listen 9443 ssl;
+    server_name desk.example.org;
+    ssl_certificate /etc/covain/tls/desk-chain.pem;
+    ssl_certificate_key /etc/covain/tls/desk-key.pem;
+    access_log /var/log/nginx/covain.log combined;
+    if ($host != desk.example.org) { return 421; }
+    client_max_body_size 8k;
+    location / {
+        auth_request /outpost.goauthentik.io/auth/nginx;
+        error_page 401 = @signin;
+        auth_request_set $who $upstream_http_x_authentik_username;
+        auth_request_set $session_cookie $upstream_http_set_cookie;
+        add_header Set-Cookie $session_cookie always;
+        proxy_set_header Host $host;
+        proxy_set_header X-Retail-Identity $who;
+        proxy_set_header X-Retail-Source $remote_addr;
+        proxy_set_header Authorization "";
+        include /etc/nginx/covain-gate.conf;
+        proxy_ssl_verify on;
+        proxy_ssl_trusted_certificate /opt/covain/private/tls.crt;
+        proxy_ssl_name localhost;
+        proxy_pass https://127.0.0.1:8080;
+    }
+    location /outpost.goauthentik.io {
+        proxy_pass https://identity.example.org:9445/outpost.goauthentik.io;
+        proxy_ssl_server_name on;
+        proxy_ssl_verify on;
+        proxy_ssl_trusted_certificate /etc/ssl/certs/ca-certificates.crt;
+        proxy_set_header Host desk.example.org:9443;
+        proxy_set_header X-Original-URL https://desk.example.org:9443$request_uri;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_pass_request_body off;
+        proxy_set_header Content-Length "";
+        proxy_buffers 8 16k;
+        proxy_buffer_size 32k;
+    }
+    location @signin {
+        internal;
+        add_header Set-Cookie $session_cookie always;
+        return 302 /outpost.goauthentik.io/start?rd=https://desk.example.org:9443$request_uri;
+    }
+}

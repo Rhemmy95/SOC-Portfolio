@@ -1,0 +1,23 @@
+services:
+  semaphore:
+    image: semaphoreui/semaphore:${SEMAPHORE_VERSION:?choose a supported tag}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      SEMAPHORE_DB_DIALECT: sqlite
+      SEMAPHORE_DB_PATH: /var/lib/semaphore
+      SEMAPHORE_PLAYBOOK_PATH: /tmp/semaphore
+      SEMAPHORE_ADMIN: instructor
+      SEMAPHORE_ADMIN_NAME: Instructor
+      SEMAPHORE_ADMIN_EMAIL: ${ADMIN_EMAIL:?required}
+      SEMAPHORE_ADMIN_PASSWORD: ${ADMIN_PASSWORD:?required}
+      SEMAPHORE_ACCESS_KEY_ENCRYPTION: ${KEY_ENCRYPTION:?required}
+    volumes:
+      - data:/var/lib/semaphore
+      - config:/etc/semaphore
+      - jobs:/tmp/semaphore
+volumes:
+  data:
+  config:
+  jobs:

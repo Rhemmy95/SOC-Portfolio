@@ -1,0 +1,6 @@
+FROM covain-java-base:local
+COPY Desk.java desk.css /app/
+RUN javac -encoding UTF-8 -cp '/usr/share/java/*' Desk.java
+USER 10001:10001
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s CMD curl -fsS --cacert /data/tls.crt https://localhost:8080/health || exit 1
+CMD ["java","-XX:ActiveProcessorCount=1","-XX:+UseSerialGC","-Xmx104m","-Xss512k","-XX:MaxDirectMemorySize=32m","-cp","/app:/usr/share/java/*","Desk"]

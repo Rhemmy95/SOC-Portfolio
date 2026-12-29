@@ -1,0 +1,46 @@
+<group name="corvane_authentik,">
+  <rule id="110510" level="0">
+    <decoded_as>json</decoded_as>
+    <field name="ak_uuid" type="pcre2">^[0-9a-f-]{36}$</field>
+    <description>Authentik event</description>
+  </rule>
+  <rule id="110511" level="3">
+    <if_sid>110510</if_sid>
+    <field name="ak_action" type="pcre2">^(login)$</field>
+    <description>Authentik $(ak_action) for $(ak_user) from $(ak_ip)</description>
+  </rule>
+  <rule id="110512" level="6">
+    <if_sid>110510</if_sid>
+    <field name="ak_action" type="pcre2">^(login_failed)$</field>
+    <description>Authentik $(ak_action) for $(ak_user) from $(ak_ip)</description>
+  </rule>
+  <rule id="110513" level="3">
+    <if_sid>110510</if_sid>
+    <field name="ak_action" type="pcre2">^(logout)$</field>
+    <description>Authentik $(ak_action) for $(ak_user) from $(ak_ip)</description>
+  </rule>
+  <rule id="110514" level="3">
+    <if_sid>110510</if_sid>
+    <field name="ak_action" type="pcre2">^(authorize_application)$</field>
+    <description>Authentik $(ak_action) for $(ak_user) from $(ak_ip)</description>
+  </rule>
+  <rule id="110515" level="7">
+    <if_sid>110510</if_sid>
+    <field name="ak_action" type="pcre2">^(password_set|source_linked|authenticator_unlocked|user_offboarded)$</field>
+    <description>Authentik $(ak_action) for $(ak_user) from $(ak_ip)</description>
+  </rule>
+  <rule id="110516" level="10">
+    <if_sid>110510</if_sid>
+    <field name="ak_action" type="pcre2">^(authenticator_locked|impersonation_started|impersonation_ended|suspicious_request)$</field>
+    <description>Authentik $(ak_action) for $(ak_user) from $(ak_ip)</description>
+  </rule>
+  <rule id="110517" level="12" frequency="5" timeframe="120">
+    <if_sid>110512</if_sid>
+    <if_matched_sid>110512</if_matched_sid>
+    <same_field>ak_user</same_field>
+    <field name="ak_user" type="pcre2">(?i)^(?!unknown$|anonymoususer$|-$).+</field>
+    <location>^/var/log/corvane/authentik.json$</location>
+    <description>Possible brute force against Authentik account $(ak_user) - 5 failures in 120 seconds</description>
+    <mitre><id>T1110</id></mitre>
+  </rule>
+</group>

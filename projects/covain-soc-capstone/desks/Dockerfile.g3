@@ -1,0 +1,10 @@
+FROM php:8.4-apache
+RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/* && php -r 'exit(extension_loaded("pdo_sqlite") ? 0 : 1);'
+RUN a2enmod ssl rewrite && a2dissite 000-default && echo 'Listen 8080 https' > /etc/apache2/ports.conf && sed -i 's@^ErrorLog .*@ErrorLog /proc/self/fd/2@;s@^PidFile .*@PidFile /tmp/apache.pid@;s@^DefaultRuntimeDir .*@DefaultRuntimeDir /tmp@' /etc/apache2/apache2.conf && a2disconf other-vhosts-access-log
+COPY site.conf /etc/apache2/conf-enabled/covain.conf
+COPY index.php desk.css /var/www/html/
+RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" && echo 'expose_php=Off' > "$PHP_INI_DIR/conf.d/covain.ini"
+USER 10001:10001
+ENTRYPOINT ["apache2ctl","-D","FOREGROUND"]
+CMD []
+HEALTHCHECK --interval=30s --timeout=5s --start-period=12s CMD curl -fsS --cacert /data/tls.crt https://localhost:8080/health || exit 1
