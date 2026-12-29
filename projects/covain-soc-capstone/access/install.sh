@@ -10,14 +10,23 @@ case "$(hostname -s)" in
   covain-iris) mode=iris; web=portal ;;
   *) echo 'Unexpected host'; exit 2 ;;
 esac
-python3 -m venv /opt/covain/access-venv
-/opt/covain/access-venv/bin/pip install -r requirements-test.txt 'gunicorn>=23,<27'
+# The web service runs without root. Only executable code belongs in this environment.
+(
+  umask 022
+  python3 -m venv /opt/covain/access-venv
+  /opt/covain/access-venv/bin/pip install -r requirements-test.txt 'gunicorn>=23,<27'
+)
 install -d -m 0700 /etc/covain/access /var/lib/covain-access
 group=www-data
 if [[ $web != none ]]; then
   getent group covain-web >/dev/null || groupadd --system covain-web
   id covain-web >/dev/null 2>&1 || useradd --system -g covain-web --home-dir /nonexistent --shell /usr/sbin/nologin covain-web
   group=covain-web
+  # An installation previously created under umask 077 needs a clean venv rebuild.
+  runuser -u covain-web -- /opt/covain/access-venv/bin/gunicorn --version >/dev/null || {
+    echo 'Rebuild the code-only virtual environment with umask 022.' >&2
+    exit 1
+  }
   if [[ ! -e /etc/covain/access/web.local.json ]]; then
     install -m 0600 "access/$web.example.json" /etc/covain/access/web.local.json
   fi

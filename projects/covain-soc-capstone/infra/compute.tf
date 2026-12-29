@@ -22,12 +22,12 @@ resource "aws_iam_instance_profile" "host" {
 }
 
 resource "aws_instance" "node" {
-  for_each                             = local.active
-  ami                                  = var.ami_id
-  instance_type                        = each.value.instance
-  subnet_id                            = aws_subnet.lab["soc"].id
-  vpc_security_group_ids               = [aws_security_group.node[each.key].id]
-  associate_public_ip_address          = false
+  for_each               = local.active
+  ami                    = var.ami_id
+  instance_type          = each.value.instance
+  subnet_id              = aws_subnet.lab["soc"].id
+  vpc_security_group_ids = [aws_security_group.node[each.key].id]
+  # Inherit the subnet default. Setting false here forces replacement after EIP association.
   iam_instance_profile                 = aws_iam_instance_profile.host[0].name
   instance_initiated_shutdown_behavior = "stop"
 

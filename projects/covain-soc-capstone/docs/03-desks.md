@@ -32,8 +32,13 @@ curl -fsSL https://docs.goauthentik.io/compose.yml -o compose.yml
 test ! -e .env || exit 1
 printf 'PG_PASS=%s\nAUTHENTIK_SECRET_KEY=%s\n' "$(openssl rand -hex 36)" "$(openssl rand -hex 60)" > .env
 chmod 600 .env
+read -rp 'Private Authentik hostname without a port: ' IDENTITY_HOST
+[[ "$IDENTITY_HOST" =~ ^[a-z0-9][a-z0-9.-]+[.][a-z]{2,}$ ]] || exit 2
+printf 'AUTHENTIK_WEB__BASE_URL=https://%s:9445\n' "$IDENTITY_HOST" >> .env
 editor compose.yml
 ```
+
+Set the [Authentik base URL](https://docs.goauthentik.io/install-config/configuration/#authentik_web__base_url) before the initial start. Use the browser-facing identity origin, including its port. Automated first boot may otherwise fail after provisioning. The bootstrap setting cannot replace a value already saved in Authentik. Check the server and worker after migrations finish.
 
 In the vendor file keep the server’s sole published port `127.0.0.1:9000:9000`. Remove Docker socket mounts when using only the embedded outpost. Keep database volumes and generated environment references. Record the release tag. On this shared VM check memory before pulling. The original tuning allowed approximately 512 MiB for PostgreSQL, 1,400 MiB for the server and 1,100 MiB for the worker. Reassess headroom with the indexer running.
 

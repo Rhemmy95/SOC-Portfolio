@@ -152,6 +152,8 @@ Follow [the Semaphore and fixed job instructions](../automation/README.md) befor
 
 ## 6. Configure Greenbone and one-click login
 
+Test effective access before enrollment. On a fresh Community Containers build the Guest role could not list even explicitly granted archives. The Observer role plus per-task grants passed the one-group and reviewer checks for empty archives. Confirm the actual permissions of your installed role and test with real, approved report data before relying on it. An import-only container task can hold an approved report without running a scan. Use three different task IDs. Confirm a student sees only the intended task and the reviewer sees all three. Never treat an empty archive as a completed report.
+
 On the Greenbone host identify the local gvmd Unix socket and the SHA-256 fingerprint of the actual local GSA certificate. Verify the fingerprint through a separate trusted view of the installed certificate before pinning. Refresh the pin after rotation. The backend is fixed to loopback HTTPS port 443.
 
 ```bash

@@ -45,6 +45,12 @@ Review **#806–#812, #819–#820 and #824–#827**. Compare service identity, c
 
 ## 2. Install the reviewed playbook locally on each host
 
+**For a new deployment**, use [fresh-check.yml](../automation/fresh-check.yml) after starting Nginx, the desk container, its collector and Wazuh. This playbook checks the current desk log and database without requiring rotated logs from the original investigation. It refuses to run outside check mode. After installing Ansible as described below, run the following command from the project directory on each host.
+
+    sudo /opt/covain/ansible/bin/ansible-playbook -i localhost, --check automation/fresh-check.yml
+
+Record the proposed changes and service checks. Keep the historical case playbooks separate. Their evidence requirements still apply. Leave the apply action disabled during a rebuild.
+
 The seven baseline observations are file-permission issues. They are distinct from scanner findings. A rebuilt host may have secure defaults or no rotated log. **Do not weaken permissions or fabricate missing evidence.** Scope the signed-off target list to what is actually present. Each sample fails closed if the recorded paths, owner, directory protection, service names or expected log rotation policy differ. The G2 audit log requires a real Greenbone gateway with that log configured.
 
 | Host | Reviewed playbook | Expected scope |

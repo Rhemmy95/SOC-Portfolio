@@ -39,7 +39,7 @@ run "scheduled_lab" {
     error_message = "Expected three hosts, three Elastic IPs and 250 GiB of storage."
   }
   assert {
-    condition     = alltrue([for v in aws_instance.node : v.metadata_options[0].http_tokens == "required" && v.root_block_device[0].encrypted && v.credit_specification[0].cpu_credits == "standard" && !v.associate_public_ip_address])
+    condition     = alltrue([for v in aws_instance.node : v.metadata_options[0].http_tokens == "required" && v.root_block_device[0].encrypted && v.credit_specification[0].cpu_credits == "standard" && !aws_subnet.lab["soc"].map_public_ip_on_launch])
     error_message = "Verify IMDSv2, encryption, credits and automatic IP allocation."
   }
   assert {

@@ -8,6 +8,9 @@ server {
     location / {
         if ($host != identity.example.org) { return 421; }
         proxy_pass http://127.0.0.1:9000;
+        # SAML response headers can exceed the default Nginx buffer.
+        proxy_buffers 8 16k;
+        proxy_buffer_size 32k;
         proxy_http_version 1.1;
         proxy_set_header Host identity.example.org:9445;
         proxy_set_header X-Forwarded-Proto https;

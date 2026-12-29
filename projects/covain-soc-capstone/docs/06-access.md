@@ -21,6 +21,12 @@ Use [the installation guide](../access/README.md) alongside this chapter. Run th
 
 ## 2. Configure IRIS federation
 
+Select the **Authorization Code** grant on the confidential provider. Keep PKCE enabled. Set the launch URL to the IRIS origin followed by `/oidc-login`. A visit to the root can display the local login page when recovery is enabled. The callback ends in `/oidc-authorize`. Use the same origin and port throughout.
+
+Read the [Authentik verification guide](https://docs.goauthentik.io/add-secure-apps/providers/oauth2/verify-email-address/). The default email mapping on recent releases can return `email_verified=false`. IRIS v3.0.0 rejects first-time linking to a pre-created user in this situation. Use a real address-verification process and a mapping restricted to this provider that checks the current address against the confirmed address. Keep confirmation data administrator-controlled. Clear it when an address changes. Never set a blanket true claim. Verify that an unconfirmed identity is refused. Check the user's own case list after login.
+
+Confirm the application container can resolve the issuer over HTTPS and validate its chain. When using private host records, add the identity name to both app and worker containers and install the private CA alongside the standard roots. Check discovery from the container. A working request from the host alone is insufficient.
+
 Follow the [IRIS authentication guide](https://docs.dfir-iris.org/latest/operations/access_control/authentication/). In Authentik create a confidential OAuth2/OpenID provider with an exact callback such as `https://iris.example.org:9447/oidc-authorize`. Attach it to the IRIS application. Record the issuer from discovery, the client ID and the client secret privately. Attach [the dedicated claim mapping](../access/authentik_claim.py) to this provider. The returned `covain_account` alias must match the account staged by the roster sync.
 
 On the IRIS host, merge these settings into `/opt/iris-web/.env` using a private editor. Resolve example values before restart.
@@ -91,7 +97,7 @@ A green result confirms the supplied observations agree with policy. Only a sepa
 
 Use the [Wazuh Authentik guide](https://documentation.wazuh.com/current/user-manual/user-administration/single-sign-on/authentik.html) and [Authentik's Wazuh integration](https://integrations.goauthentik.io/services/wazuh/). Match the documentation to the installed indexer version.
 
-1. Create a SAML provider and attach the Wazuh application. Set the dashboard HTTPS origin as the launch URL. Append `/_opendistro/_security/saml/acs` for the ACS and `/_opendistro/_security/saml/logout` for logout. Use an exact service provider entity ID and the same issuer at the indexer. Export the signed metadata privately.
+1. Create a SAML provider and attach the Wazuh application. Select **POST** for the service provider response binding. With the redirect binding the dashboard can reject the ACS callback with HTTP 401. Set the dashboard HTTPS origin as the launch URL. Append `/_opendistro/_security/saml/acs` for the ACS and `/_opendistro/_security/saml/logout` for logout. Use an exact service provider entity ID and the same issuer at the indexer. Export the signed metadata privately.
 2. Map the NameID to each person's identity. Emit a `Roles` claim for authorized readers. Reserve administrative claims for separately approved administrators.
 3. Back up the indexer security configuration and dashboard configuration. Select the installed security plugin and tools before editing.
 
