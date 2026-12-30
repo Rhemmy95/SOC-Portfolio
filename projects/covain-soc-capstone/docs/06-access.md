@@ -1,6 +1,6 @@
 [Project](../README.md) / 06 of 09
 
-# Scope seven applications through Authentik
+# Scope the seven core applications through Authentik
 
 Authentik is the sign-in portal. The seven destinations are the three service desks, Wazuh, DFIR-IRIS, OpenVAS and Covain Automation. The application still needs to authorize every request. Hiding a tile alone cannot protect a record.
 
@@ -118,5 +118,9 @@ Use [the Greenbone provisioning and gateway instructions](../access/README.md). 
 ## 6. Add Covain Automation
 
 Follow [the worker and job setup](../automation/README.md) after [the Semaphore installation](08-investigation.md). The portal uses Authentik forward auth. Its runner connects with a dedicated API token. Only authorized operators need a login to the underlying Semaphore UI. Verify the two templates in each of the three projects, and test the negative authorization checks before allowing a cohort to use the portal.
+
+## Optional eighth application
+
+The [Velociraptor extension](velociraptor.md) uses its own OIDC provider and organization membership. Check grants when joining, transferring or removing users. Verify endpoint scope independently of the seven core tiles.
 
 [Next · Verify the student experience](07-evidence.md)

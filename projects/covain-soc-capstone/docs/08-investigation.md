@@ -6,7 +6,7 @@ The client stories are fictional. The linked alert numbers are historical lab re
 
 ## 1. Assign the work
 
-Each student acts as a consultant. Each team appoints an incident lead, evidence custodian, technical analyst and client liaison. Rotate roles across sessions. The three cross-team reviewers check scope, evidence and change safety. Only the instructor authorizes an apply.
+Each student acts as a consultant. Each team appoints an incident lead, evidence custodian, technical analyst and client liaison. Rotate roles across sessions. The cross-team reviewers check scope, evidence and change safety. Only the instructor authorizes an apply.
 
 | Team and client | Baseline | Investigation | Decision |
 |---|---|---|---|
@@ -28,15 +28,19 @@ Review **#813–#818, #821–#823 and #828–#831**. Establish the first sign of
 
 Review **#806–#812, #819–#820 and #824–#827**. Compare service identity, container image and runtime state at each checkpoint. Correlate #810 with Wazuh `1798403896.451314`. Check whether successful ticket processing resumed after #820. Assess the gateway archive and database controls in #588 and #589.
 
+### Optional endpoint review
+
+Use the [Velociraptor exercise](velociraptor.md) to add one evidence task to the baseline case and two to the investigation. Record the saved flow separately from the incident timeline. A peer should reproduce the host match and challenge the proposed action.
+
 ### Suggested ten sessions
 
 | Session | Deliverable |
 |---|---|
-| 1 | Confirm seven tiles, both cases, group scope, roles and backup operators |
+| 1 | Confirm the seven core tiles and any endpoint access, both cases, group scope, roles and backup operators |
 | 2 | Map the client service, create a personal ticket at each desk and record references |
 | 3 | Triage linked alerts and write a first client update |
 | 4 | Reconcile all 13 investigation alerts with Wazuh and build a UTC timeline |
-| 5 | Document corroboration, conflicting evidence and one alternative explanation |
+| 5 | Compare endpoint evidence where available. Document conflicts and one alternative explanation |
 | 6 | Review completed OpenVAS results and classify confidence in service attribution |
 | 7 | Define containment options, business impact and rollback triggers |
 | 8 | Run one team check and request a reviewer decision |
