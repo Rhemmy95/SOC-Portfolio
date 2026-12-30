@@ -32,6 +32,10 @@ Summarize affected service, current impact, fallback, action underway, unknowns 
 |---|---|---|---|---|---|
 | | | | | | |
 
+## Endpoint evidence, when available
+
+Link the [forensic notes](endpoint-note.md) in the private case. Include the peer check, the collection time and a limitation on what the inventory can establish.
+
 ## Handover
 
 List open tasks, deadlines, residual risk, named owners, individual contributions and closure criteria.

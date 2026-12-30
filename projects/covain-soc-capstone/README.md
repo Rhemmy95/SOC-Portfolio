@@ -6,16 +6,17 @@ How do you give three teams the same tools without showing them each other's inv
 
 A trainee signs in once, opens a service desk and changes a ticket. Wazuh records the action. DFIR-IRIS receives an alert for the service that handled the ticket. A reviewer can trace it across systems, while the assigned team investigates and proposes a change in Ansible.
 
-**[Build the lab with Terraform](docs/01-aws.md)** · **[Set up SSO and onboarding](access/README.md)** · **[See the evidence](docs/07-evidence.md)** · **[Work a case](docs/08-investigation.md)** · **[Operate and dismantle](docs/09-operations.md)**
+**[Build the lab with Terraform](docs/01-aws.md)** · **[Set up SSO and onboarding](access/README.md)** · **[See the evidence](docs/07-evidence.md)** · **[Work a case](docs/08-investigation.md)** · **[Review endpoint evidence](docs/velociraptor.md)** · **[Operate and dismantle](docs/09-operations.md)**
 
-| What I measured in the original deployment | Result |
+| What I measured in the deployed lab | Result |
 |---|---|
-| Access | 14 students across three groups, three cross-group reviewers |
-| Portal | Seven application tiles behind Authentik |
+| Access | 14 students across three groups, four cross-group reviewers after expansion |
+| Portal | Seven core tiles plus Velociraptor through Authentik |
 | Onboarding | Two correct cases per new student, no demo access |
 | Investigation | 39 linked alerts across three incident cases |
+| Endpoint forensics | Three saved inventories and nine tasks across six existing cases |
 | Baseline | Seven permission findings covered by three check-mode playbooks |
-| Cost model | $145.53 over 30 days at 16 hours per day, including estimated tax |
+| Cost model | $145.53 over 30 days at 16 hours per day, including estimated tax, or $148.53 with reserves |
 
 ## The architecture
 
@@ -31,6 +32,7 @@ flowchart TB
   subgraph B["Greenbone host · 8 GiB"]
     G2["Incident Response<br/>Java + Tomcat"]
     V["OpenVAS / Greenbone<br/>completed reports"]
+    VR["Velociraptor<br/>three endpoint organizations"]
   end
   subgraph C["Wazuh host · 8 GiB"]
     G3["Exposure Management<br/>PHP + Apache"]
@@ -39,6 +41,8 @@ flowchart TB
   end
   AK -->|forward auth| G1 & G2 & G3
   AK -->|identity events| W
+  AK -.->|optional OIDC| VR
+  VR -.->|completed flow summaries| I
   G1 & G2 -->|agent| W
   G3 -->|local| W
   W -->|selected alerts| I
@@ -61,6 +65,8 @@ All desks use Nginx at the front door. A gateway banner alone cannot identify wh
 | 7 | [Evidence and acceptance tests](docs/07-evidence.md) | Positive and negative checks documented |
 | 8 | [Case briefs and Ansible](docs/08-investigation.md) · [Connect Semaphore](automation/README.md) | Change reviewed, rollback recorded |
 | 9 | [Operations, troubleshooting and teardown](docs/09-operations.md) | Costs reconciled and evidence protected |
+
+**Optional extension** · Add [Velociraptor casework](docs/velociraptor.md) after step 7. The [offline task planner](forensics/plan.py) produces the work briefs for each team. The server, agents and connector are a separate deployment.
 
 ## Try the offline checks first
 

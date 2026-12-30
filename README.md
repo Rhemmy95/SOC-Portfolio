@@ -11,6 +11,7 @@ A coordinated incident response exercise for a fictional managed security servic
 | Route activity by the service that handled it | [Nine sign-ins traced from Wazuh to IRIS](projects/covain-soc-capstone/docs/07-evidence.md) |
 | Separate three student teams while retaining reviewer oversight | [Authentication gateways and automated onboarding](projects/covain-soc-capstone/access/README.md) |
 | Require evidence and approval before changes | [Three case investigations and seven baseline findings](projects/covain-soc-capstone/docs/08-investigation.md) |
+| Check an incident claim against endpoint evidence | [Velociraptor, nine forensic tasks and an independent review](projects/covain-soc-capstone/docs/velociraptor.md) |
 | Run the lab within a constrained cloud budget | [Terraform, schedules and cost model](projects/covain-soc-capstone/docs/01-aws.md) |
 
 **[Read the project](projects/covain-soc-capstone/README.md)** · **[Start the build](projects/covain-soc-capstone/docs/01-aws.md)** · **[Inspect the code](projects/covain-soc-capstone/integration/bridge.py)** · **[Run the offline tests](projects/covain-soc-capstone/tests/test_lab.py)**

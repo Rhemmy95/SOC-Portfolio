@@ -34,6 +34,10 @@ Three temporary users were provisioned for the final enrollment test. Each saw s
 
 The common analyst group originally conferred access to a demo investigation. Limiting a dashboard filter left that underlying grant in place. Removing the group grant and checking **effective** case access before activation fixed the issue. The Home page also needed an explicit follow for each assigned case. Verifying the two links directly caught a false negative from matching shortened titles in the activity feed.
 
+## Endpoint evidence after the initial cohort check
+
+I added [Velociraptor](velociraptor.md) later. Three completed inventories produced three informational IRIS alerts. The six cases retained their original 46 alert links. I read back nine new tasks, verified 5, 5 and 4 student assignees per task in the respective groups and checked the four reviewers’ case access. Each case retained its prior state. These checks cover evidence delivery and assignment. Student investigation outcomes remain open.
+
 ## Independent validation checklist
 
 | Check | Procedure | Acceptance |
