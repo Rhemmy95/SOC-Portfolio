@@ -30,7 +30,7 @@ Review **#806–#812, #819–#820 and #824–#827**. Compare service identity, c
 
 ### Optional endpoint review
 
-Use the [Velociraptor exercise](velociraptor.md) to add one evidence task to the baseline case and two to the investigation. Record the saved flow separately from the incident timeline. A peer should reproduce the host match and challenge the proposed action.
+Start each investigation in [Covain Endpoint Security](endpoint-security.md). Choose **IRIS cases → Linked alerts**, keep exercise labels visible and reconcile the detection with the original source. Follow the [three endpoint cards](velociraptor.md) for the permission review, timeline and peer check. In **Response**, copy the draft to the correct IRIS case and reopen the saved note.
 
 ### Optional cloud investigation
 

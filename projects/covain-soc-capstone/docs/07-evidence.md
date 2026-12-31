@@ -38,6 +38,8 @@ The common analyst group originally conferred access to a demo investigation. Li
 
 I added [Velociraptor](velociraptor.md) later. Three completed inventories produced three informational IRIS alerts. The six cases retained their original 46 alert links. I read back nine new tasks, verified 5, 5 and 4 student assignees per task in the respective groups and checked the four reviewers’ case access. Each case retained its prior state. These checks cover evidence delivery and assignment. Student investigation outcomes remain open.
 
+I then changed the portal entry to [Covain Endpoint Security](endpoint-security.md). In three fresh group sessions, each test account saw one host, two assigned cases, thirteen investigation alerts and its saved collection. All six requests for a different group's records returned HTTP 403. I updated twelve existing IRIS tasks in place and compared all 34 tasks with their prior state. All case associations, titles, assignees and statuses were preserved.
+
 ## Prowler evidence and team isolation
 
 I checked three dashboard views against their authorised resources. The [offline checker](../cloud/verify_export.py) accepted all three matching reports and rejected the six cross-group combinations. In a separate browser test, each team exported its own four rows through Authentik. Repeating the collectors refreshed the views and retained ten unique alert references.

@@ -11,10 +11,10 @@ A trainee signs in once, opens a service desk and changes a ticket. Wazuh record
 | What I measured in the deployed lab | Result |
 |---|---|
 | Access | 14 students across three groups, four cross-group reviewers after expansion |
-| Portal | Nine Authentik tiles, including Velociraptor and Prowler |
+| Portal | Nine Authentik tiles, including [Covain Endpoint Security](docs/endpoint-security.md) and Prowler |
 | Onboarding | Two correct cases per new student, no demo access |
 | Investigation | 39 linked alerts across three incident cases |
-| Endpoint forensics | Three saved inventories and nine tasks across six existing cases |
+| Endpoint forensics | Three saved inventories, three investigations and nine forensic tasks across six cases |
 | Cloud security | [16 Prowler results, ten IRIS alerts and nine tasks](docs/prowler.md) |
 | Baseline | Seven permission findings covered by three check-mode playbooks |
 | Cost model | $145.53 over 30 days at 16 hours per day, including estimated tax, or $148.64 including reserves and earlier additional runtime |
@@ -39,13 +39,17 @@ flowchart TB
   subgraph C["Wazuh host · 8 GiB"]
     G3["Exposure Management<br/>PHP + Apache"]
     W["Wazuh manager, indexer and dashboard"]
+    EP["Covain Endpoint Security<br/>read-only case workspace"]
     AK
   end
   AK -->|forward auth| G1 & G2 & G3
   AK -->|identity events| W
   AK -.->|authenticated views| P
   P -.->|scoped alert summaries| I
-  AK -.->|optional OIDC| VR
+  AK -->|forward auth| EP
+  W -.->|inventory| EP
+  I -.->|scoped alert references| EP
+  EP -->|original collection via OIDC| VR
   VR -.->|completed flow summaries| I
   G1 & G2 -->|agent| W
   G3 -->|local| W
@@ -70,7 +74,7 @@ All desks use Nginx at the front door. A gateway banner alone cannot identify wh
 | 8 | [Case briefs and Ansible](docs/08-investigation.md) · [Connect Semaphore](automation/README.md) | Change reviewed, rollback recorded |
 | 9 | [Operations, troubleshooting and teardown](docs/09-operations.md) | Costs reconciled and evidence protected |
 
-**Optional extension** · Add [Velociraptor casework](docs/velociraptor.md) after step 7. The [offline task planner](forensics/plan.py) produces the work briefs for each team. The server, agents and connector are a separate deployment.
+**Endpoint investigations** · After step 7, [follow a detection through Covain Endpoint Security](docs/endpoint-security.md). The [dashboard source](forensics/dashboard/) and [task planner](forensics/plan.py) show the analyst workflow. [Velociraptor](docs/velociraptor.md) retains the original evidence. The live collector and authentication gateway run separately from Terraform.
 
 **Cloud security** · Follow the [Prowler case study](docs/prowler.md) to compare an approved inventory with a private export. Use the [offline checker](cloud/verify_export.py) and [decision worksheet](templates/cloud-note.md). The live service runs separately from Terraform.
 

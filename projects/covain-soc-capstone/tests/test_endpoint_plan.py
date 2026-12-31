@@ -34,6 +34,11 @@ class TestEndpointPlan(unittest.TestCase):
                 self.assertIn("Generic.Client.Info", card)
                 self.assertIn("Stop on a mismatch", card)
                 self.assertIn("UTC", card)
+                self.assertIn("Covain Endpoint Security", card)
+                self.assertIn("Forensics > Open Velociraptor", card)
+                self.assertIn("File integrity" if number == 1 else "Linked alerts", card)
+                self.assertIn("Draft in Response", card)
+                self.assertIn("Copy to IRIS Notes", card)
             self.assertIn("independently", cards[-1])
             for other in {"G1", "G2", "G3"} - {group}:
                 self.assertNotIn(other, result.stdout)

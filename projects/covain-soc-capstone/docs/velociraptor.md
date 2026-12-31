@@ -2,6 +2,8 @@
 
 # Velociraptor evidence in DFIR-IRIS
 
+**Current entry point** · Open [Covain Endpoint Security](endpoint-security.md) in Authentik. The **Forensics** view links to the original Velociraptor console. This page describes the collection service and the three forensic tasks for each team.
+
 A service recovered after a container change. Can a host inventory collected three days later tell the incident lead whether the application was trustworthy at the time? I used that question to extend six existing cases with endpoint forensics.
 
 **What I verified in the deployed lab** · Three agents returned three completed inventories. Each returned 22 rows across its sources. IRIS received one informational summary per endpoint. I added nine tasks to six existing cases and checked the assignments for 14 students. All 16 earlier tasks and 46 case-to-alert links remained in place. The new tasks were left open for the analysts.
@@ -10,7 +12,8 @@ A service recovered after a container change. Can a host inventory collected thr
 
 ```mermaid
 flowchart LR
-    A["Authentik"] -->|OIDC| V["Velociraptor on the Greenbone host"]
+    A["Authentik"] --> EP["Covain Endpoint Security"]
+    EP -->|Forensics via OIDC| V["Velociraptor on the Greenbone host"]
     E["Three agents, one per VM"] -->|private listener| V
     V -->|completed flow metadata| B["Delivery service"]
     B -->|one summary per flow| I["DFIR-IRIS"]
@@ -48,14 +51,14 @@ python3 forensics/plan.py G2
 python3 forensics/plan.py G3
 ```
 
-In [IRIS Tasks](https://docs.dfir-iris.org/operations/cases/tasks/), check for the team and task code first. Place card 01 in the permissions case and cards 02–03 in the investigation. Add your own private alert and flow references. Assign the current team members and choose **To do**. Name a lead for each task and a different analyst for the peer check. Reopen all three cards and verify case, status, membership and uniqueness.
+In [IRIS Tasks](https://docs.dfir-iris.org/latest/operations/cases/tasks/), look up the team and task code. Update existing tasks in place. Preserve the case, assignees and status. For a fresh build, assign card 01 to the permissions case and cards 02–03 to the investigation. Use your own alert and flow references. Assign a separate peer reviewer. Reopen the tasks and verify every field.
 
 ## Work one task
 
-1. Open the inventory summary under **All alerts** in the correct IRIS customer. In Authentik choose Velociraptor, verify the organization and select the endpoint. In [Collected Artifacts](https://docs.velociraptor.app/docs/clients/artifacts/) match the exact flow ID. Stop on a mismatch.
+1. In **Covain Endpoint Security → Forensics**, match the group, endpoint, IRIS inventory record and saved flow. Select **Open Velociraptor** and check the organization, client and [Collected Artifacts](https://docs.velociraptor.app/docs/clients/artifacts/). Stop on any mismatch.
 2. In [Generic.Client.Info](https://docs.velociraptor.app/artifact_references/pages/generic.client.info/) review the **BasicInformation** source. Compare the hostname, operating system and architecture with the expected endpoint. Keep the flow start and the event time in separate UTC fields.
 3. For an incident, cross-check the Wazuh agent and event ID. For a permission question, use the dated file and parent-directory observations. Record one counterexample that would weaken your interpretation.
-4. Save a [forensic note](../templates/endpoint-note.md) in the assigned case. Ask another analyst to reopen the original evidence and challenge the conclusion. Keep any unexplained gap visible in the [handover](../templates/investigation.md).
+4. Draft the [forensic note](../templates/endpoint-note.md) in **Response**. Copy it into IRIS and save the note in the assigned case. Ask another analyst to reopen the original evidence and challenge the conclusion. Keep any unexplained gap visible in the [handover](../templates/investigation.md).
 
 **Example of a defensible conclusion** · A host name agrees across the inventory and the earlier restart record. That supports the host mapping. To decide whether the VM rebooted, request a boot record covering the incident window. To decide whether registration resumed, look for a successful business transaction.
 
