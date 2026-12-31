@@ -4,6 +4,8 @@
 
 ## Daily checklist
 
+If [Prowler](prowler.md) is enabled, compare the two collector timestamps with the latest view refresh. Check one private export per group against its approved resources. Review shared findings separately. Remove dashboard access and check stale sessions after a group transfer.
+
 If the [endpoint extension](velociraptor.md) is enabled, check the agent connections, delivery timer and storage headroom after startup. Include organization membership and case access in roster changes.
 
 The teaching window is 08:00 to midnight WAT, UTC+1. Scheduled EC2 starts are independent of application readiness. Check after each cold start. Keep system clocks synchronized and record technical evidence in UTC.
