@@ -36,6 +36,10 @@ Summarize affected service, current impact, fallback, action underway, unknowns 
 
 Link the [forensic notes](endpoint-note.md) in the private case. Include the peer check, the collection time and a limitation on what the inventory can establish.
 
+## Cloud evidence, when available
+
+Link the [cloud note](cloud-note.md). State when the configuration was observed, which backup evidence remains missing and who can authorise a recovery decision.
+
 ## Handover
 
 List open tasks, deadlines, residual risk, named owners, individual contributions and closure criteria.

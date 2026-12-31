@@ -32,6 +32,10 @@ Review **#806–#812, #819–#820 and #824–#827**. Compare service identity, c
 
 Use the [Velociraptor exercise](velociraptor.md) to add one evidence task to the baseline case and two to the investigation. Record the saved flow separately from the incident timeline. A peer should reproduce the host match and challenge the proposed action.
 
+### Optional cloud investigation
+
+Use the [Prowler exercise](prowler.md) to assign one storage review to the permission case and two decisions to the incident case. Keep the historical event timeline and later configuration readings separate. Record the result in a [cloud note](../templates/cloud-note.md).
+
 ### Suggested ten sessions
 
 | Session | Deliverable |
@@ -41,8 +45,8 @@ Use the [Velociraptor exercise](velociraptor.md) to add one evidence task to the
 | 3 | Triage linked alerts and write a first client update |
 | 4 | Reconcile all 13 investigation alerts with Wazuh and build a UTC timeline |
 | 5 | Compare endpoint evidence where available. Document conflicts and one alternative explanation |
-| 6 | Review completed OpenVAS results and classify confidence in service attribution |
-| 7 | Define containment options, business impact and rollback triggers |
+| 6 | Review OpenVAS attribution and, when available, Prowler storage evidence |
+| 7 | Test the timeline and recovery decision. Define containment options and rollback triggers |
 | 8 | Run one team check and request a reviewer decision |
 | 9 | If approved, apply once and retest. Otherwise document the hold |
 | 10 | Present findings, residual risk, open work and individual contributions |

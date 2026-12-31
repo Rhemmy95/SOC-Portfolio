@@ -38,6 +38,12 @@ The common analyst group originally conferred access to a demo investigation. Li
 
 I added [Velociraptor](velociraptor.md) later. Three completed inventories produced three informational IRIS alerts. The six cases retained their original 46 alert links. I read back nine new tasks, verified 5, 5 and 4 student assignees per task in the respective groups and checked the four reviewers’ case access. Each case retained its prior state. These checks cover evidence delivery and assignment. Student investigation outcomes remain open.
 
+## Prowler evidence and team isolation
+
+I checked three dashboard views against their authorised resources. The [offline checker](../cloud/verify_export.py) accepted all three matching reports and rejected the six cross-group combinations. In a separate browser test, each team exported its own four rows through Authentik. Repeating the collectors refreshed the views and retained ten unique alert references.
+
+I assigned three [cloud investigation tasks](prowler.md) per team, then read them back in IRIS. The 14 students received 42 task assignments. All nine tasks remained open. The six case states, 25 prior tasks, 46 existing alert links and reviewer permissions stayed intact.
+
 ## Independent validation checklist
 
 | Check | Procedure | Acceptance |

@@ -6,17 +6,18 @@ How do you give three teams the same tools without showing them each other's inv
 
 A trainee signs in once, opens a service desk and changes a ticket. Wazuh records the action. DFIR-IRIS receives an alert for the service that handled the ticket. A reviewer can trace it across systems, while the assigned team investigates and proposes a change in Ansible.
 
-**[Build the lab with Terraform](docs/01-aws.md)** · **[Set up SSO and onboarding](access/README.md)** · **[See the evidence](docs/07-evidence.md)** · **[Work a case](docs/08-investigation.md)** · **[Review endpoint evidence](docs/velociraptor.md)** · **[Operate and dismantle](docs/09-operations.md)**
+**[Build the lab with Terraform](docs/01-aws.md)** · **[Set up SSO and onboarding](access/README.md)** · **[See the evidence](docs/07-evidence.md)** · **[Work a case](docs/08-investigation.md)** · **[Review endpoint evidence](docs/velociraptor.md)** · **[Check AWS evidence](docs/prowler.md)** · **[Operate and dismantle](docs/09-operations.md)**
 
 | What I measured in the deployed lab | Result |
 |---|---|
 | Access | 14 students across three groups, four cross-group reviewers after expansion |
-| Portal | Seven core tiles plus Velociraptor through Authentik |
+| Portal | Nine Authentik tiles, including Velociraptor and Prowler |
 | Onboarding | Two correct cases per new student, no demo access |
 | Investigation | 39 linked alerts across three incident cases |
 | Endpoint forensics | Three saved inventories and nine tasks across six existing cases |
+| Cloud security | [16 Prowler results, ten IRIS alerts and nine tasks](docs/prowler.md) |
 | Baseline | Seven permission findings covered by three check-mode playbooks |
-| Cost model | $145.53 over 30 days at 16 hours per day, including estimated tax, or $148.53 with reserves |
+| Cost model | $145.53 over 30 days at 16 hours per day, including estimated tax, or $148.64 including reserves and earlier additional runtime |
 
 ## The architecture
 
@@ -27,6 +28,7 @@ flowchart TB
   subgraph A["IRIS host · 4 GiB"]
     G1["Managed Detection<br/>Flask + Gunicorn"]
     I["DFIR-IRIS<br/>alerts, cases and tasks"]
+    P["Prowler CLI and four dashboard views"]
     S["Covain Automation<br/>Semaphore + Ansible"]
   end
   subgraph B["Greenbone host · 8 GiB"]
@@ -41,6 +43,8 @@ flowchart TB
   end
   AK -->|forward auth| G1 & G2 & G3
   AK -->|identity events| W
+  AK -.->|authenticated views| P
+  P -.->|scoped alert summaries| I
   AK -.->|optional OIDC| VR
   VR -.->|completed flow summaries| I
   G1 & G2 -->|agent| W
@@ -67,6 +71,8 @@ All desks use Nginx at the front door. A gateway banner alone cannot identify wh
 | 9 | [Operations, troubleshooting and teardown](docs/09-operations.md) | Costs reconciled and evidence protected |
 
 **Optional extension** · Add [Velociraptor casework](docs/velociraptor.md) after step 7. The [offline task planner](forensics/plan.py) produces the work briefs for each team. The server, agents and connector are a separate deployment.
+
+**Cloud security** · Follow the [Prowler case study](docs/prowler.md) to compare an approved inventory with a private export. Use the [offline checker](cloud/verify_export.py) and [decision worksheet](templates/cloud-note.md). The live service runs separately from Terraform.
 
 ## Try the offline checks first
 
