@@ -59,15 +59,23 @@ def plan(group):
                   "agreement or a correction. " if number == 3 else "")
         evidence = ("dated file-permission observation" if number == 1
                     else "Wazuh event ID, agent name and source time")
+        view = ("Check File integrity against the dated permission evidence in IRIS. "
+                "A missing change cannot establish who read a file. " if number == 1 else
+                "Open IRIS cases > Linked alerts. Keep the Test label and match the "
+                "Wazuh event ID, rule and source time. Treat Processes as a snapshot. ")
         cards.append(
             f"## {group}-VR-{number:02} | {title}\n\n"
             f"Use the existing {case} case for {group}. Assign the current team. "
-            "Start in To do.\n\n"
-            "Open the group's saved Generic.Client.Info collection. Check the endpoint "
+            "Preserve an existing task code, assignment and status.\n\n"
+            "Open Covain Endpoint Security through Authentik. Check Endpoints. "
+            f"{view}Open Forensics > Open Velociraptor. "
+            "Find the saved Generic.Client.Info collection. Check the endpoint "
             "and flow against the inventory alert. Stop on a mismatch. "
             f"{review}{question}\n\n"
-            f"Save a private note with the flow, UTC times, observed field, {evidence}, "
-            "confidence, limitations and next owner. Keep raw results in Velociraptor."
+            "Draft in Response. Convert WAT to UTC by subtracting one hour. "
+            f"Copy to IRIS Notes and save the flow, UTC times, observed field, {evidence}, "
+            "confidence, limitations and next owner. Reopen the saved note. "
+            "Keep raw results in Velociraptor."
         )
     return cards
 

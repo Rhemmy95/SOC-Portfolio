@@ -2,7 +2,7 @@
 
 # Scope the seven core applications through Authentik
 
-Authentik is the sign-in portal. The seven destinations are the three service desks, Wazuh, DFIR-IRIS, OpenVAS and Covain Automation. The application still needs to authorize every request. Hiding a tile alone cannot protect a record.
+Authentik is the sign-in portal. The seven core destinations are the three service desks, Wazuh, DFIR-IRIS, OpenVAS and Covain Automation. The application still needs to authorize every request. Hiding a tile alone cannot protect a record.
 
 | Role | Three desks | IRIS | Wazuh | Greenbone | Automation |
 |---|---|---|---|---|---|
@@ -121,6 +121,6 @@ Follow [the worker and job setup](../automation/README.md) after [the Semaphore 
 
 ## Optional eighth application
 
-The [Velociraptor extension](velociraptor.md) uses its own OIDC provider and organization membership. Check grants when joining, transferring or removing users. Verify endpoint scope independently of the seven core tiles.
+The expanded portal adds [Covain Endpoint Security](endpoint-security.md) and Prowler. The endpoint tile opens the read-only dashboard. Its Forensics view opens [Velociraptor](velociraptor.md) using the existing OIDC provider and organization permissions. Recheck both systems on each roster change. Never rely on a hidden tile for isolation.
 
 [Next · Verify the student experience](07-evidence.md)

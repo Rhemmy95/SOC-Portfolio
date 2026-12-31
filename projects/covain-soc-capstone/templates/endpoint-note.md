@@ -1,5 +1,7 @@
 # Endpoint evidence note
 
+In **Covain Endpoint Security → Response**, select the case. Copy the draft into IRIS Notes and complete the fields below. Reopen the saved note before handing over.
+
 Use one copy per task in the private case. Keep raw results and personal data out of the handover. Stop and notify the case lead if the organization, host or flow differs from the assignment.
 
 | Reference | Analyst entry |
@@ -7,10 +9,11 @@ Use one copy per task in the private case. Keep raw results and personal data ou
 | Group, client, case and task | |
 | Question and decision needed | |
 | Analyst and review time in UTC | |
+| Selected dashboard view, snapshot time and test label | |
 | Inventory alert, organization and endpoint | |
 | Flow ID, artifact, source and collection start in UTC | |
 | Relevant field and minimum observed value | |
-| Earlier alert, Wazuh ID or permission record and event time in UTC | |
+| Earlier IRIS alert, Wazuh ID and rule or permission record, source time in UTC | |
 | Matching field, disagreement or missing value | |
 
 ## Assessment
